@@ -4,10 +4,20 @@
 
 ## 下载
 
-- [0.1.9完整Windows x64安装包](https://github.com/Adden-code/zonglv-workbench-downloads/releases/download/windows-v0.1.9-20261110/ZonglvAuditWorkbench-Setup-0.1.9-windows-x64.exe)
-- [0.1.9完整便携ZIP](https://github.com/Adden-code/zonglv-workbench-downloads/releases/download/windows-v0.1.9-20261110/ZonglvAuditWorkbench-Portable-0.1.9-windows-x64.zip)
-- [单独JAR（需要Java 21）](https://github.com/Adden-code/zonglv-workbench-downloads/releases/download/windows-v0.1.9-20261110/workbench-0.1.9.jar)
-- [版本页面、配置说明与校验文件](https://github.com/Adden-code/zonglv-workbench-downloads/releases/tag/windows-v0.1.9-20261110)
+- [0.1.10完整Windows x64安装包](https://github.com/Adden-code/zonglv-workbench-downloads/releases/download/windows-v0.1.10-20261127/ZonglvAuditWorkbench-Setup-0.1.10-windows-x64.exe)
+- [0.1.10完整便携ZIP](https://github.com/Adden-code/zonglv-workbench-downloads/releases/download/windows-v0.1.10-20261127/ZonglvAuditWorkbench-Portable-0.1.10-windows-x64.zip)
+- [单独JAR（需要Java 21）](https://github.com/Adden-code/zonglv-workbench-downloads/releases/download/windows-v0.1.10-20261127/workbench-0.1.10.jar)
+- [版本页面、配置说明与校验文件](https://github.com/Adden-code/zonglv-workbench-downloads/releases/tag/windows-v0.1.10-20261127)
+
+## 0.1.10 交付件多证据一致性
+
+只对交付件类型对照自身的equals，证据值先两两复用0.1.4带护栏的双向包含判定。“视频/视频笔记”兼容，原值及各自来源页/图/证据ID分别保留。兼容后仍逐值与申报核对：全pass才pass、全fail才fail、混合或不明继续人工；不能用宽泛“视频”串联互相矛盾的细分类。类型兼容不代表时长等独立要求已通过。
+
+“图文/视频”、否定/未完成/不明、矛盾数字、缺来源或覆盖不明仍人工，其他字段、semantic及互动量严格比较不改，不增加模型调用。节点新增来源表，Excel新增“交付件证据一致性”。策略`kol-deliverable-evidence-consensus-v1-20261127`和流程`java-sliced-v1.12-evidence-consensus`可在配置/轮次/节点核查，原模型配置、3500000字节预算及65536显式设置保持。旧completed不重写；新效果用同包新轮次验证，旧0.1.9保留。
+
+用户已报告0.1.9双样例载荷预算、空响应清零及包含判定端到端通过，助手未独立访问内网。0.1.10小红书R03接近全pass为待验证预期，不是已实测结论。
+
+## 原有载荷与识别护栏
 
 0.1.9新增请求体字节预算`AUDIT_MODEL_MAX_REQUEST_BYTES`，默认3500000十进制字节，独立于像素、Token和超时。先按JSON/UTF-8/base64保守估计，最终在SDK序列化后按实际body字节检查，超限本地阻止。根据用户网关实测选择3.5MB安全值，不把其约4.0至4.2MB阈值推广为所有平台通用事实。
 
@@ -15,7 +25,7 @@
 
 空200 JSON/SSE的全零签名、空体或仅SSE结束标记独立记`empty_upstream_response`，沿原连接类退避，不误当JSON纠错；非空reasoning、非零usage（含嵌套明细）、工具和非null finish不冒充全零响应。缺usage不伪造为0，usage全0不等于未计费。用户已将此前剩余现象定位为网关大包问题，旧解释作为历史保留。
 
-0.1.8的非空stop且JSON未闭合仍用compact/minimal提示；原字段/角色/来源/覆盖校验、默认初次＋2次重试、输出预算不变，不拼补答案或关闭模型隐藏思考。载荷策略`utf8-body-budget-v1-20261110`、流程`java-sliced-v1.11-payload-budget`进入配置/轮次/节点/缓存指纹；旧完成节点不重写，新效果请新建同包轮次验证。
+0.1.8的非空stop且JSON未闭合仍用compact/minimal提示；原字段/角色/来源/覆盖校验、默认初次＋2次重试、输出预算不变，不拼补答案或关闭模型隐藏思考。载荷策略`utf8-body-budget-v1-20261110`保持，0.1.9当时流程为`java-sliced-v1.11-payload-budget`，当前流程v1.12；配置/轮次/节点/缓存留实际策略，旧完成节点不重写，新效果请新建同包轮次验证。
 
 0.1.7及更早能力保留：“抖音短视频→抖音”，原值保留；微博、视频号与抖音不混同。继续保留“小红书蒲公英→小红书”及显式`likes,comments,collect`（赞评藏）求和，旧赞评转和空参数默认不改，不按平台切换或缺证补0。
 
@@ -47,7 +57,9 @@
 
 ## 验证边界
 
-本轮Java254项通过/2项可选跳过/0失败，前端104项通过；新增24项覆盖实际UTF-8 body、base64预算、真实Spring客户端拆批、context/来源完整性、失败小批保留、空JSON/SSE/仅DONE及误判反例、PNG/JPEG副本、超长Unicode文本本地拒绝和大响应完整回放；原0.1.8变体/65536/角色/平台/规则护栏回归通过。合成14/7项固定响应链路、三轮韧性及1440/390浏览器检查通过。发行物11项、捆绑Java独立服务18项、无头原生启动器8项、原生目录校验6项通过。合成链路刻意保留1项差异和1项缺证，不把completed等同全通过。完整安装向导、模型设置交互和卸载GUI仍需在目标电脑按单位规范复核，不能用组件测试代替。
+本轮Java全量274项零失败后补测新增1项，当前规范报告273项通过/2项可选UI夹具跳过，前端106项通过；新增19项Java覆盖多证据兼容/顺序/来源、真矛盾/否定/数字、非传递、申报混合、其他规则及7/14项多图固定响应完整链路。原载荷/空响应/重试/角色/别名等护栏全量回归通过；1440/390来源表与安全转义检查通过。新链路刻意保留1项申报差异及2项真矛盾/否定待人工，completed不等于全通过。
+
+发行物11项、捆绑Java独立服务19项、无头原生启动器9项通过。新编译原生目录探针在本机启动阶段挂起，六项均超时，缩短路径复测同样挂起；同哈希历史探针可正常返回根目录拒绝码，具体宿主原因尚未确定。目录判断源码未改、未绕过安全设置，不声称本轮新安装器目录用例通过。完整安装向导、模型设置与卸载GUI、企业准入仍需目标电脑复核；已有Java21环境可直接按既有部署方式换JAR。
 
 上述外部测试没有调用真实模型、验证内部网络接口或证明业务准确率/ROI；格式合法的URL仍可能是幻觉，不能因格式通过就认定真实。程序未作商业代码签名；若安全软件拦截，请由IT评估准入，不要关闭安全防护。Windows 10/11 x64，启动器需Windows内置.NET Framework 4.x。
 
